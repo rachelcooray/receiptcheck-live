@@ -1,0 +1,26 @@
+.demo h1 { margin-top: 28px; font-size: clamp(36px, 5vw, 58px); }
+.demo h2 { font-size: 28px; }
+.demo main > .intro { margin-bottom: 22px; }
+.floor { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 28px; align-items: start; }
+.shop { background: #fff; padding: 22px 24px 0; }
+#items { list-style: none; padding: 0; margin: 0 0 22px; }
+#items li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; margin: 0; border-bottom: 1px solid #cfd8e6; }
+#items span { display: block; font-size: 15px; }
+.count { display: flex; align-items: center; gap: 10px; }
+.count button { width: 34px; height: 34px; background: transparent; border: 1.5px solid var(--ink); color: var(--ink); font-weight: 700; padding: 0; }
+.count button:hover { background: var(--desk); }
+.count output { min-width: 1.3em; text-align: center; font-weight: 700; }
+.plain { list-style: none; padding: 0; margin: 0 0 12px; }
+.plain li { margin: 0 0 4px; }
+.record { background: var(--yellow); margin: 20px -24px 0; padding: 18px 24px 20px; min-height: 150px; }
+.record li { padding: 7px 0; border-bottom: 1px solid #c9ac2c; }
+.record span { display: block; }
+fieldset { border: 0; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+legend { font-weight: 650; padding: 0; margin-bottom: 4px; }
+.talk label { font-weight: 400; margin: 0; }
+.talk input[type="radio"], .talk input[type="checkbox"] { width: auto; accent-color: var(--ink); margin-right: 4px; }
+.talk .watch { font-weight: 650; margin: 10px 0 14px; }
+.demo #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 480px; }
+.demo #agent-app { margin-top: 0; }
+#assistant-status:empty { display: none; }
+@media (max-width: 760px) { .floor { grid-template-columns: minmax(0, 1fr); } .talk { order: -1; } }

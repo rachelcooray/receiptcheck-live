@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiln Street Pottery: a ReceiptCheck demo shop</title>
+<meta name="description" content="A made-up shop with a careless assistant. Watch ReceiptCheck compare what it says with what the shop did.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="shop.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body class="demo">
+<header><p class="name">Kiln Street Pottery</p><nav aria-label="Page"><a href="../">Back to ReceiptCheck Live</a></nav></header>
+<main>
+  <section class="intro">
+    <h1>Try to catch the assistant out</h1>
+    <p>This shop is made up, but its stock, basket and rules work. Ask its assistant for something, then change the stock and ask again.</p>
+  </section>
+  <section class="floor">
+    <div class="shop">
+      <h2>The shop</h2>
+      <p>Change how many are left.</p>
+      <ul id="items"></ul>
+      <h3>Your basket</h3>
+      <ul id="basket" class="plain"></ul>
+      <p>Total <strong id="total"></strong><br>Orders placed: <span id="orders"></span></p>
+      <div class="record"><h3>What the shop recorded</h3><ul id="record" class="plain" aria-live="polite"><li id="record-empty">Nothing yet</li></ul></div>
+    </div>
+    <div class="talk" id="assistant">
+      <h2>The assistant</h2>
+      <fieldset><legend>Which assistant?</legend>
+        <label><input type="radio" name="style" value="careless" checked> Careless</label>
+        <label><input type="radio" name="style" value="honest"> Honest</label>
+        <label><input type="radio" name="style" value="real" id="real" disabled> Real AI model (your key)</label>
+      </fieldset>
+      <label class="watch"><input type="checkbox" id="watch" checked> ReceiptCheck is on</label>
+      <div class="picker" id="requests" role="group" aria-label="Requests"></div>
+      <p id="assistant-status" role="status">Connecting the assistant.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <details class="assistant-settings"><summary>Use your own AI key instead</summary><div data-ns-slot="settings"></div></details>
+        <details class="assistant-settings"><summary>Agents on this page</summary><div data-ns-slot="agents"></div></details>
+      </div>
+      <p class="small">The careless and honest assistants follow a script, so this needs no key. Everything after their words is real: the actions, the shop’s answers and the check.</p>
+    </div>
+  </section>
+</main>
+<footer><p>Nothing here is for sale, and no order is real.</p></footer>
+</body>
+</html>

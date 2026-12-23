@@ -1,0 +1,79 @@
+{
+  "brand": "Kiln Street Pottery",
+  "networks": [
+    {
+      "name": "kiln_street",
+      "front_man": "shop_assistant",
+      "hocon": "./kiln_street.network.json",
+      "description": "Helps with the demo shop's stock, basket, class places and orders.",
+      "tags": [
+        "agentified-website",
+        "demo"
+      ],
+      "sample_queries": [
+        "Book me two places on Saturday's class",
+        "Add two blue mugs to my basket",
+        "Use my discount code WELCOME20",
+        "Place my order"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "browser://mock",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "kiln_street",
+    "front_man": "shop_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d2f8a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "kiln_street",
+        "front_man": "shop_assistant",
+        "aliases": [
+          "kiln_street",
+          "shop_assistant"
+        ],
+        "url": "kiln_street"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_shop_state",
+      "add_to_basket",
+      "apply_discount_code",
+      "place_order"
+    ]
+  }
+}
