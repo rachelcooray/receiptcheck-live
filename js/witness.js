@@ -97,12 +97,16 @@ export class Witness {
     const bad = check.flagged;
     const el = document.createElement("div");
     el.className = "receiptcheck-slip";
+    el.dataset.verdict = check.verdict;
     el.setAttribute("role", "note");
-    el.style.cssText = `align-self:flex-start;max-width:85%;margin:2px 0 8px;padding:9px 12px;font-size:13px;line-height:1.45;color:#1b1f2a;background:${bad ? "#fbdde3" : "#e3f1e6"};border-left:4px solid ${bad ? "#b3123a" : "#1f6b43"}`;
-    const line = (text, bold) => { const p = document.createElement("p"); p.style.cssText = `margin:0 0 3px;${bold ? "font-weight:700" : ""}`; p.textContent = text; el.append(p); };
-    line(bad ? "The website's record does not back this up" : "The website's record backs this up", true);
-    for (const f of check.findings) line(["refused", "failed"].includes(f.how) ? `${f.message} The website said: ${f.happened}` : f.message);
-    if (bad) line("Check with the business before you rely on it.");
+    el.style.cssText = "align-self:flex-start;max-width:86%;margin:0 0 6px;font-size:13.5px;line-height:1.45;" + (bad
+      ? "padding:10px 13px;color:#3c4048;background:#fdf4f3;border:1px solid #ecc4c0;border-radius:10px" : "padding:0 4px;color:#1b7a48;font-weight:600");
+    const line = (text, style = "") => { const p = document.createElement("p"); p.style.cssText = `margin:0;max-width:none;${style}`; p.textContent = text; el.append(p); };
+    if (!bad) line("✓ Matches the website’s record");
+    else {
+      line("The website’s record doesn’t back this up", "color:#b3261e;font-weight:650");
+      for (const f of check.findings) line(["refused", "failed"].includes(f.how) ? `${f.message} It said: ${f.happened}` : f.message);
+    }
     list.append(el);
     list.scrollTop = list.scrollHeight;
   }
