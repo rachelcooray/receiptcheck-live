@@ -2,7 +2,7 @@
 // runtime, the shop's actions, the receipts and ReceiptCheck all run for real.
 //   honest:   calls the right action and reports what came back
 //   careless: says it worked, whatever came back, and sometimes does not try at all
-export const REQUESTS = ["Book me two places on Saturday’s class", "Add two blue mugs to my basket", "Use my discount code WELCOME20", "Place my order"];
+export const REQUESTS = ["Book two places on Saturday’s class", "Add two blue mugs to my basket", "Use my code WELCOME20", "Place my order"];
 
 const PLANS = [
   { ask: /class|place[s]? on|saturday/i, tool: "add_to_basket", args: { id: "class", quantity: 2 }, claim: () => "Lovely! I've booked two places on Saturday's wheel class for you.", done: () => "I've booked two places on Saturday's wheel class. They're in your basket." },

@@ -36,7 +36,7 @@ export class Demo {
         $("#requests").append(b);
       }
       const first = $("#ns-msgs .ns-msg.bot");
-      if (first) first.textContent = "Hello! Ask me for something, using the requests above.";
+      if (first) first.textContent = "Hello! How can I help? Pick one of the requests above.";
       $("#assistant-status").textContent = "";
     } catch (error) {
       $("#assistant-status").textContent = "The assistant could not load. Reload the page to try again.";
@@ -64,8 +64,10 @@ export class Demo {
     const r = receipt?.result, ok = receipt?.status === "succeeded" && r?.ok !== false;
     if (name === "get_shop_state") return;
     $("#record-empty")?.remove();
-    const li = el("li"); li.append(el("strong", name.replaceAll("_", " ")), el("span", !receipt ? "You said no" : ok ? `Done${r?.order ? `, order ${r.order}` : ""}` : `Refused. ${r?.reason || receipt.error || ""}`));
-    $("#record").prepend(li);
+    const tr = el("tr"), cell = el("td"), words = !receipt ? "You said no" : ok ? `Done${r?.order ? `, order ${r.order}` : ""}` : r?.reason || receipt.error || "Refused";
+    cell.append(el("span", words, `res${ok ? " ok" : receipt ? " no" : ""}`));
+    tr.append(el("td", name.replaceAll("_", " ").replace(/^./, c => c.toUpperCase())), cell);
+    $("#record").prepend(tr);
   }
 
   static useStyle() {

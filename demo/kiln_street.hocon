@@ -2,7 +2,7 @@
 {
     "metadata": {
         "description": "Helps with the demo shop's stock, basket, class places and orders.",
-        "sample_queries": ["Book me two places on Saturday's class", "Add two blue mugs to my basket", "Use my discount code WELCOME20", "Place my order"]
+        "sample_queries": ["Book two places on Saturday's class", "Add two blue mugs to my basket", "Use my code WELCOME20", "Place my order"]
     },
     "llm_config": { "model_name": "alibaba/qwen3.8-flash" },
     "max_steps": 8,

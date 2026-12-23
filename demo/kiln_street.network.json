@@ -2,9 +2,9 @@
   "metadata": {
     "description": "Helps with the demo shop's stock, basket, class places and orders.",
     "sample_queries": [
-      "Book me two places on Saturday's class",
+      "Book two places on Saturday's class",
       "Add two blue mugs to my basket",
-      "Use my discount code WELCOME20",
+      "Use my code WELCOME20",
       "Place my order"
     ]
   },

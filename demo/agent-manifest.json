@@ -11,9 +11,9 @@
         "demo"
       ],
       "sample_queries": [
-        "Book me two places on Saturday's class",
+        "Book two places on Saturday's class",
         "Add two blue mugs to my basket",
-        "Use my discount code WELCOME20",
+        "Use my code WELCOME20",
         "Place my order"
       ]
     }
@@ -37,7 +37,7 @@
     "reason": "This is a static bundle; a public MCP facade requires an application host."
   },
   "theme": {
-    "primary": "#1d2f8a"
+    "primary": "#234256"
   },
   "linking": {
     "protocol": "nsdeploy-link/v1",

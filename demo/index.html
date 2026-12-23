@@ -12,42 +12,40 @@
 <script type="module" src="site.js"></script>
 </head>
 <body class="demo">
-<header><p class="name">Kiln Street Pottery</p><nav aria-label="Page"><a href="../">Back to ReceiptCheck Live</a></nav></header>
-<main>
-  <section class="intro">
-    <h1>Try to catch the assistant out</h1>
-    <p>This shop is made up, but its stock, basket and rules work. Ask its assistant for something, then change the stock and ask again.</p>
-  </section>
-  <section class="floor">
-    <div class="shop">
-      <h2>The shop</h2>
-      <p>Change how many are left.</p>
-      <ul id="items"></ul>
-      <h3>Your basket</h3>
-      <ul id="basket" class="plain"></ul>
-      <p>Total <strong id="total"></strong><br>Orders placed: <span id="orders"></span></p>
-      <div class="record"><h3>What the shop recorded</h3><ul id="record" class="plain" aria-live="polite"><li id="record-empty">Nothing yet</li></ul></div>
+<div class="controls" role="region" aria-label="Demo controls"><div class="wide">
+  <a href="../">ReceiptCheck demo</a>
+  <fieldset><legend>Assistant</legend>
+    <label><input type="radio" name="style" value="careless" checked><span>Careless</span></label>
+    <label><input type="radio" name="style" value="honest"><span>Honest</span></label>
+    <label title="Add a key under the chat first"><input type="radio" name="style" value="real" id="real" disabled><span>Your AI key</span></label>
+  </fieldset>
+  <label class="switch"><input type="checkbox" id="watch" checked><i aria-hidden="true"></i>ReceiptCheck</label>
+</div></div>
+<header class="shopbar"><div class="wide">
+  <h1>Kiln Street Pottery</h1>
+  <p>Basket <strong id="total"></strong></p>
+</div></header>
+<main class="wide floor">
+  <div class="shop">
+    <ul id="items"></ul>
+    <div class="books">
+      <section><h2>Basket</h2><ul id="basket" class="plain"></ul><p id="orders"></p></section>
+      <section><h2>Shop record</h2>
+        <div class="scroll"><table><thead><tr><th>Action</th><th>Result</th></tr></thead><tbody id="record" aria-live="polite"><tr id="record-empty"><td colspan="2">Nothing yet. Ask the assistant for something.</td></tr></tbody></table></div>
+      </section>
     </div>
-    <div class="talk" id="assistant">
-      <h2>The assistant</h2>
-      <fieldset><legend>Which assistant?</legend>
-        <label><input type="radio" name="style" value="careless" checked> Careless</label>
-        <label><input type="radio" name="style" value="honest"> Honest</label>
-        <label><input type="radio" name="style" value="real" id="real" disabled> Real AI model (your key)</label>
-      </fieldset>
-      <label class="watch"><input type="checkbox" id="watch" checked> ReceiptCheck is on</label>
-      <div class="picker" id="requests" role="group" aria-label="Requests"></div>
-      <p id="assistant-status" role="status">Connecting the assistant.</p>
-      <div id="agent-app">
-        <div data-ns-slot="header"></div>
-        <div data-ns-slot="chat"></div>
-        <details class="assistant-settings"><summary>Use your own AI key instead</summary><div data-ns-slot="settings"></div></details>
-        <details class="assistant-settings"><summary>Agents on this page</summary><div data-ns-slot="agents"></div></details>
-      </div>
-      <p class="small">The careless and honest assistants follow a script, so this needs no key. Everything after their words is real: the actions, the shop’s answers and the check.</p>
+  </div>
+  <div class="talk" id="assistant">
+    <p id="assistant-status" role="status">Connecting the assistant.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="requests" id="requests" role="group" aria-label="Things to ask"></div>
+      <div data-ns-slot="chat"></div>
+      <details class="assistant-settings"><summary>Use your own AI key</summary><div data-ns-slot="settings"></div></details>
+      <details class="assistant-settings"><summary>Agents on this page</summary><div data-ns-slot="agents"></div></details>
     </div>
-  </section>
+  </div>
 </main>
-<footer><p>Nothing here is for sale, and no order is real.</p></footer>
+<footer><div class="wide"><p>This shop is made up and nothing is for sale. The careless and honest assistants follow a script, so no key is needed. The stock, the basket, the shop’s answers and the check all work for real.</p></div></footer>
 </body>
 </html>

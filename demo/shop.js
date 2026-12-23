@@ -6,7 +6,7 @@ const money = n => `£${n.toFixed(2)}`;
 
 export class Shop {
   static page = null;
-  static ITEMS = { mug: { name: "Blue mug", price: 18 }, bowl: { name: "Speckled bowl", price: 26 }, class: { name: "Saturday wheel class", price: 45, seat: true } };
+  static ITEMS = { mug: { name: "Blue mug", price: 18, alt: "A dark blue glazed mug with a bare clay base" }, bowl: { name: "Speckled bowl", price: 26, alt: "A cream bowl with dark speckles and a clay rim" }, class: { name: "Saturday wheel class", price: 45, seat: true, alt: "A wet clay pot being shaped on a potter’s wheel" } };
   static CODES = { KILN10: 10 };
 
   constructor() {
@@ -15,7 +15,7 @@ export class Shop {
   }
 
   changed() { for (const f of this.listeners) f(); }
-  setLeft(id, n) { this.left[id] = Math.max(0, Math.min(20, n)); this.changed(); }
+  setLeft(id, n) { this.left[id] = Math.max(this.basket[id] || 0, Math.min(20, n)); this.changed(); }
 
   getState() {
     return {
@@ -54,24 +54,37 @@ export class Shop {
     return { ok: true, order, total: check.total };
   }
 
+  /** Words for how many are left, as the shop's visitors see them. */
+  static leftText(item, n) {
+    if (!n) return item.seat ? "Fully booked" : "Sold out";
+    return item.seat ? `${n} ${n === 1 ? "place" : "places"} left` : `${n} in stock`;
+  }
+
   draw() {
     const list = $("#items"); list.replaceChildren();
     for (const [id, i] of Object.entries(Shop.ITEMS)) {
-      const row = el("li"), info = el("div"), count = el("div", "", "count"), n = el("output", String(this.left[id]));
-      info.append(el("strong", i.name), el("span", `${money(i.price)}, ${this.left[id] ? `${this.left[id]} ${i.seat ? (this.left[id] === 1 ? "place" : "places") : ""} left`.replace("  ", " ") : i.seat ? "fully booked" : "sold out"}`));
+      const n = this.left[id], free = n - (this.basket[id] || 0);
+      const li = el("li"), img = el("img"), about = el("p", i.name, "about"), buy = el("button", !free && n ? "All in your basket" : i.seat ? "Book a place" : "Add to basket", "buy");
+      img.src = `img/${id}.webp`; img.alt = i.alt; img.width = 1000; img.height = 800;
+      about.append(el("span", money(i.price)));
+      buy.type = "button"; buy.disabled = free <= 0;
+      buy.addEventListener("click", () => this.add({ id, quantity: 1 }));
+      // For the demo only: change the stock, to make the assistant's words true or false.
+      const count = el("div", "", "count"), box = el("div");
       for (const [sign, d] of [["−", -1], ["+", 1]]) {
         const b = el("button", sign); b.type = "button"; b.dataset.key = id + d; b.setAttribute("aria-label", `${d > 0 ? "One more" : "One fewer"} ${i.name}`);
-        b.addEventListener("click", () => { this.setLeft(id, this.left[id] + d); $(`[data-key="${id + d}"]`)?.focus(); });
-        d < 0 ? count.append(b, n) : count.append(b);
+        b.addEventListener("click", () => { this.setLeft(id, n + d); $(`[data-key="${id + d}"]`)?.focus(); });
+        box.append(b); if (d < 0) box.append(el("output", String(n)));
       }
-      row.append(info, count); list.append(row);
+      count.append(el("span", i.seat ? "Set places" : "Set stock"), box);
+      li.append(img, about, el("p", Shop.leftText(i, n), n ? "left" : "left none"), buy, count); list.append(li);
     }
     const basket = $("#basket"), entries = Object.entries(this.basket); basket.replaceChildren();
-    for (const [id, n] of entries) basket.append(el("li", `${n} x ${Shop.ITEMS[id].name}`));
+    for (const [id, n] of entries) basket.append(el("li", `${n} × ${Shop.ITEMS[id].name}`));
     if (!entries.length) basket.append(el("li", "Empty"));
     if (this.discount) basket.append(el("li", `${this.discount}% off`));
     $("#total").textContent = money(this.total());
-    $("#orders").textContent = this.orders.length ? this.orders.map(o => `${o.order} (${o.total})`).join(", ") : "None";
+    $("#orders").textContent = this.orders.map(o => `Order ${o.order}, ${o.total}`).join(". ");
   }
 }
 
