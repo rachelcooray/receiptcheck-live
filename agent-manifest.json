@@ -1,0 +1,82 @@
+{
+  "brand": "ReceiptCheck Live",
+  "networks": [
+    {
+      "name": "receiptcheck",
+      "front_man": "receiptcheck_assistant",
+      "hocon": "./receiptcheck.network.json",
+      "description": "Checks whether an AI assistant really did what it says it did.",
+      "tags": [
+        "agentified-website",
+        "trust",
+        "verification"
+      ],
+      "sample_queries": [
+        "An assistant said it booked my table, but the site said it was full. Was it telling the truth?",
+        "Show me an example of a wrong booking code",
+        "What can ReceiptCheck not catch?",
+        "Can you call the restaurant and fix my booking?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "receiptcheck",
+    "front_man": "receiptcheck_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d2f8a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "receiptcheck",
+        "front_man": "receiptcheck_assistant",
+        "aliases": [
+          "receiptcheck",
+          "receiptcheck_assistant"
+        ],
+        "url": "receiptcheck"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "check_reply",
+      "check_log",
+      "get_about",
+      "get_page_state",
+      "show_example",
+      "show_on_pad"
+    ]
+  }
+}
