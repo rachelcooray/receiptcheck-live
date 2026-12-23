@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "kiln_street"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}
