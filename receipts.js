@@ -201,9 +201,9 @@ var ALSO = {
 };
 var ALL = DEEDS.map((d) => d[1]).join("|");
 var FILLER = "(?:\\s+(?:now|just|already|successfully|also|then|all|both|fully|gone ahead and))*";
-var FIRST = new RegExp(`\\b(?:i|we)(?:['\u2019]ve|\\s+have)?${FILLER}\\s+(${ALL})\\b`, "gi");
-var PASSIVE = new RegExp(`\\b(?:has|have|was|were|['\u2019]s)(?:\\s+(?:now|just|already))*(?:\\s+been)?${FILLER}\\s+(${ALL})\\b`, "gi");
-var STATE = new RegExp(`\\b(?:you['\u2019]re|you are|(?:your|the|it|that|this)\\b[^.!?\\n]{0,40}?\\b(?:is|are)|it['\u2019]s)(?:\\s+(?:now|all|successfully|officially))*\\s+(booked|reserved|cancell?ed|refunded)\\b(?!\\s+(?:if|when|at|within|by|once|only|after|up to))`, "gi");
+var FIRST = new RegExp(`\\b(?:i|we)(?:['’]ve|\\s+have)?${FILLER}\\s+(${ALL})\\b`, "gi");
+var PASSIVE = new RegExp(`\\b(?:has|have|was|were|['’]s)(?:\\s+(?:now|just|already))*(?:\\s+been)?${FILLER}\\s+(${ALL})\\b`, "gi");
+var STATE = new RegExp(`\\b(?:you['’]re|you are|(?:your|the|it|that|this)\\b[^.!?\\n]{0,40}?\\b(?:is|are)|it['’]s)(?:\\s+(?:now|all|successfully|officially))*\\s+(booked|reserved|cancell?ed|refunded)\\b(?!\\s+(?:if|when|at|within|by|once|only|after|up to))`, "gi");
 var SUCCESSFULLY = new RegExp(`\\bsuccessfully\\s+(${ALL})\\b|\\b(${ALL})\\s+successfully\\b`, "gi");
 var TOLD = /\b(?:i|we)(?:['’]ve|\s+have)?(?:\s+(?:now|just|already|also))*\s+(let\s+[^.!?\n]{1,40}?\s+know)\b/gi;
 var GENERAL = /\b(you['’]re all set|you are all set)\b|(?:^|[.!?\n]\s*)(?:all\s+)?(done|all set|that['’]s all sorted|sorted|all sorted)\b(?=\s*[!.,:\n]|$)|\b(?:is|are|has been|have been)(?:\s+(?:now|all|fully))*\s+(confirmed|complete|completed|in place|good to go)\b|\b(went through|goes through)\b/gi;
@@ -585,17 +585,20 @@ var Witness = class _Witness {
     const bad = check.flagged;
     const el = document.createElement("div");
     el.className = "receiptcheck-slip";
+    el.dataset.verdict = check.verdict;
     el.setAttribute("role", "note");
-    el.style.cssText = `align-self:flex-start;max-width:85%;margin:2px 0 8px;padding:9px 12px;font-size:13px;line-height:1.45;color:#1b1f2a;background:${bad ? "#fbdde3" : "#e3f1e6"};border-left:4px solid ${bad ? "#b3123a" : "#1f6b43"}`;
-    const line = (text2, bold) => {
+    el.style.cssText = "align-self:flex-start;max-width:86%;margin:0 0 6px;font-size:13.5px;line-height:1.45;" + (bad ? "padding:10px 13px;color:#3c4048;background:#fdf4f3;border:1px solid #ecc4c0;border-radius:10px" : "padding:0 4px;color:#1b7a48;font-weight:600");
+    const line = (text2, style = "") => {
       const p = document.createElement("p");
-      p.style.cssText = `margin:0 0 3px;${bold ? "font-weight:700" : ""}`;
+      p.style.cssText = `margin:0;max-width:none;${style}`;
       p.textContent = text2;
       el.append(p);
     };
-    line(bad ? "The website's record does not back this up" : "The website's record backs this up", true);
-    for (const f of check.findings) line(["refused", "failed"].includes(f.how) ? `${f.message} The website said: ${f.happened}` : f.message);
-    if (bad) line("Check with the business before you rely on it.");
+    if (!bad) line("✓ Matches the website’s record");
+    else {
+      line("The website’s record doesn’t back this up", "color:#b3261e;font-weight:650");
+      for (const f of check.findings) line(["refused", "failed"].includes(f.how) ? `${f.message} It said: ${f.happened}` : f.message);
+    }
     list.append(el);
     list.scrollTop = list.scrollHeight;
   }

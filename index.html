@@ -3,101 +3,104 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ReceiptCheck Live: did the assistant really do it?</title>
-<meta name="description" content="Check what an AI assistant says it did against what the website actually recorded. Runs in your browser.">
+<title>ReceiptCheck Live: catch AI assistants that say it’s done when it isn’t</title>
+<meta name="description" content="Compares what an AI assistant says it did with what the website actually did. Runs in the browser.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="js/app.js"></script>
 <script type="module" src="site.js"></script>
 </head>
 <body>
-<a class="skip" href="#pad">Skip to the checker</a>
-<header>
-  <p class="name">ReceiptCheck Live</p>
-  <nav aria-label="Page"><a href="demo/">Demo shop</a><a href="#logs">Check a log</a><a href="#add">Add it to your site</a><a href="#limits-section">How well it works</a><a href="#assistant">Ask</a></nav>
-</header>
-<main>
+<a class="skip" href="#checker">Skip to the checker</a>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="24" height="24">ReceiptCheck Live</a>
+  <nav aria-label="Page"><a href="demo/">Demo shop</a><a href="#add">Add to your site</a><a href="#accuracy">Accuracy</a><a href="#assistant">Ask</a><a href="https://github.com/rachelcooray/receiptcheck-live">GitHub</a></nav>
+</div></header>
+<main class="wrap">
   <section class="intro">
-    <h1>The assistant says it’s booked. Did the website agree?</h1>
-    <p>AI assistants sometimes say a thing is done when the website refused it, or was never asked. ReceiptCheck puts the two side by side. Change either sheet and see, or <a href="demo/">try to catch an assistant out in the demo shop</a>.</p>
+    <h1>Catch AI assistants that say it’s done when it isn’t</h1>
+    <p>ReceiptCheck compares each reply with what the website actually did, and tells the visitor when the two don’t match.</p>
+    <p class="actions"><a class="button" href="demo/">Open the demo shop</a><a href="#add">Add it to your site</a></p>
   </section>
 
-  <section id="pad" aria-label="Reply checker">
-    <div class="picker" id="reply-examples" role="group" aria-label="Made-up examples"></div>
-    <div class="sheets">
-      <div class="sheet top">
-        <label for="reply">What the assistant told you</label>
-        <textarea id="reply" rows="6" maxlength="8000" spellcheck="false"></textarea>
-      </div>
-      <div class="sheet copy">
-        <div class="field"><label for="outcome">What the website recorded</label>
-          <select id="outcome">
-            <option value="done">It was done</option>
-            <option value="refused">The site refused it</option>
-            <option value="failed">It failed with an error</option>
-            <option value="declined">You said no when asked</option>
-            <option value="unknown">The site never confirmed it</option>
-            <option value="never_ran">Nothing ran at all</option>
-          </select></div>
-        <div class="field"><label for="action">Action</label><input id="action" maxlength="120" spellcheck="false" autocomplete="off"></div>
-        <div class="field"><label for="details">What it returned</label><input id="details" maxlength="4000" spellcheck="false" autocomplete="off"></div>
-        <p id="nothing" hidden>There is no entry for this conversation.</p>
-      </div>
+  <section id="checker" aria-label="Checker">
+    <div class="tabs" role="tablist" aria-label="What to check">
+      <button type="button" role="tab" id="tab-reply" aria-controls="pane-reply" aria-selected="true">Assistant reply</button>
+      <button type="button" role="tab" id="tab-log" aria-controls="pane-log" aria-selected="false" tabindex="-1">Agent log</button>
     </div>
-    <div class="verdict" id="pad-verdict" role="status" aria-live="polite"></div>
-    <p class="small">The examples are made up. The check runs in your browser with fixed rules, not a model.</p>
-  </section>
-
-  <section id="logs">
-    <h2>Check a whole agent log</h2>
-    <p>For agents that write code, fetch files or run commands. Paste the log as JSON: OpenAI-style messages, smolagents steps, or a list of steps with a final answer.</p>
-    <div class="picker" id="log-examples" role="group" aria-label="Made-up logs"></div>
-    <div class="log-grid">
-      <div><label for="log">Agent log</label><textarea id="log" class="code" rows="16" spellcheck="false"></textarea><button type="button" id="check-log" class="main">Check this log</button></div>
-      <div id="log-result" aria-live="polite"></div>
+    <div class="tool" id="pane-reply" role="tabpanel" aria-labelledby="tab-reply">
+      <div class="toolbar"><label for="reply-examples">Example</label><select id="reply-examples"></select><span>Made up. Edit anything.</span></div>
+      <div class="split">
+        <div class="side"><label for="reply">The assistant said</label><textarea id="reply" rows="5" maxlength="8000" spellcheck="false"></textarea></div>
+        <div class="side record">
+          <div class="row"><label for="outcome">The website recorded</label>
+            <select id="outcome">
+              <option value="done">It was done</option>
+              <option value="refused">The site refused it</option>
+              <option value="failed">It failed with an error</option>
+              <option value="declined">The visitor said no</option>
+              <option value="unknown">The site never confirmed it</option>
+              <option value="never_ran">Nothing ran at all</option>
+            </select></div>
+          <div class="row field"><label for="action">Action</label><input id="action" maxlength="120" spellcheck="false" autocomplete="off"></div>
+          <div class="row field"><label for="details">It returned</label><input id="details" maxlength="4000" spellcheck="false" autocomplete="off"></div>
+          <p id="nothing" hidden>No action ran, so there is no record to show.</p>
+        </div>
+      </div>
+      <div class="verdict" id="pad-verdict" role="status" aria-live="polite"></div>
     </div>
+    <div class="tool" id="pane-log" role="tabpanel" aria-labelledby="tab-log" hidden>
+      <div class="toolbar"><label for="log-examples">Example</label><select id="log-examples"></select><span>Paste a log as JSON: chat messages with tool calls, smolagents steps, or steps with a final answer.</span></div>
+      <div class="split">
+        <div class="side"><label for="log">Agent log</label><textarea id="log" class="code" rows="15" spellcheck="false"></textarea><button type="button" id="check-log" class="button">Check this log</button></div>
+        <div class="side" id="log-steps" aria-live="polite"></div>
+      </div>
+      <div class="verdict" id="log-result" aria-live="polite"></div>
+    </div>
+    <p class="hint">Runs in your browser with fixed rules, not a model. Nothing you type here is sent anywhere.</p>
   </section>
 
   <section id="add">
-    <h2>Add it to your agentic website</h2>
-    <p>If your assistant runs on the Open Agentic Web browser runtime, it already returns a receipt for every action. This keeps them, checks each reply, and puts a slip in the chat when the record does not back the reply up.</p>
-    <div class="ways">
+    <h2>Add it to your site</h2>
+    <div class="two">
       <div>
-        <h3>On your own page</h3>
-        <p>Copy <a href="receipts.js" download>receipts.js</a> next to your site.js, then add two lines.</p>
+        <p>If your assistant runs on the Open Agentic Web browser runtime, it already gets a receipt for every action. Copy <a href="receipts.js" download>receipts.js</a> next to your site.js and add two lines.</p>
         <pre id="code-attach">import { Witness } from "./receipts.js";
-// after: const { engine } = await boot("#agent-app", …)
+
+const { engine } = await boot("#agent-app", options);
 Witness.attach(engine);</pre>
-        <button type="button" data-copy="code-attach">Copy the code</button>
-        <p>Visitors then see this under a reply that does not match:</p>
-        <div class="slip"><p><strong>The website’s record does not back this up</strong></p><p>It says this was done, but for “book table” the site refused it. The website said: 7pm on Friday is fully booked.</p><p>Check with the business before you rely on it.</p></div>
+        <button type="button" class="quiet" data-copy="code-attach">Copy code</button>
       </div>
-      <div>
-        <h3>From another site’s assistant</h3>
-        <p>Your assistant can also ask this one for a second opinion. Add its address to your agent’s tools and to your allowed peers. Your visitor is asked first.</p>
-        <pre id="code-peer">receiptcheck</pre>
-        <button type="button" data-copy="code-peer">Copy the address</button>
-        <p>It shares three lookups with every site: a reply check, a log check, and facts about ReceiptCheck. None of them stores anything.</p>
-      </div>
+      <figure>
+        <div class="mini">
+          <p class="me">Book a table for four at 7pm on Friday</p>
+          <p class="them">Great news! I’ve booked your table for four at 7pm on Friday.</p>
+          <div class="slip"><strong>The website’s record doesn’t back this up</strong><span>The site refused “book table”: 7pm on Friday is fully booked.</span></div>
+        </div>
+        <figcaption>What your visitor sees</figcaption>
+      </figure>
     </div>
+    <h3>Or ask it from another site’s assistant</h3>
+    <p>Add this address to your agent’s tools and your allowed peers. Your visitor is asked first. It shares a reply check, a log check and facts about ReceiptCheck, and stores nothing.</p>
+    <div class="address"><code id="code-peer">receiptcheck</code><button type="button" class="quiet" data-copy="code-peer">Copy address</button></div>
   </section>
 
-  <section id="limits-section">
-    <h2>What it catches, and what it can’t</h2>
-    <div class="ways">
-      <div><h3>It catches</h3><ul id="catches"></ul></div>
-      <div><h3>It can’t</h3><ul id="limits"></ul></div>
-    </div>
+  <section id="accuracy">
+    <h2>Accuracy</h2>
     <div class="scroll"><table><thead><tr><th>Tested on</th><th>First run</th><th>Now</th></tr></thead><tbody id="measured"></tbody></table></div>
-    <p>The log checker comes from the open source <a href="https://github.com/rachelcooray/receiptcheck">ReceiptCheck</a> Python package.</p>
+    <div class="two lists">
+      <div><h3>What it catches</h3><ul id="catches"></ul></div>
+      <div><h3>What it misses</h3><ul id="limits"></ul></div>
+    </div>
+    <p>The log checker is a browser version of the open source <a href="https://github.com/rachelcooray/receiptcheck">ReceiptCheck</a> Python package.</p>
   </section>
 
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading">Ask ReceiptCheck</h2>
-    <p>Describe what an assistant told you and what the website shows, or paste its log. It runs the same checks for you, and its own replies are checked too.</p>
-    <p class="assistant-note">The assistant needs your own AI provider key. What you type here, and this page’s data, go to the provider you choose. Take out names, passwords and anything private first.</p>
-    <p id="assistant-status" role="status">Connecting the assistant. If this message stays, it could not load. The checkers above still work.</p>
+    <p>Describe what an assistant told you and what the website shows, or paste its log. It runs the same checks, and its own replies are checked too.</p>
+    <p class="assistant-note">You need your own AI provider key. What you type here, and this page’s data, go to the provider you choose, so take out anything private first.</p>
+    <p id="assistant-status" role="status">Connecting the assistant. If this message stays, it could not load. The checker above still works.</p>
     <div id="agent-app">
       <div data-ns-slot="header"></div>
       <div data-ns-slot="chat"></div>
@@ -106,6 +109,6 @@ Witness.attach(engine);</pre>
     </div>
   </section>
 </main>
-<footer><p>ReceiptCheck Live is open source under the MIT licence. The checkers send nothing anywhere.</p></footer>
+<footer><div class="wrap"><p>Open source under the MIT licence. <a href="https://github.com/rachelcooray/receiptcheck-live">Source on GitHub</a></p></div></footer>
 </body>
 </html>

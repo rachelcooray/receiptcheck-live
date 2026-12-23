@@ -42,4 +42,4 @@ These sets are small and home-made. It reads English only, checks whether someth
 
 ## Licences
 
-MIT. `runtime/` is from agentic-web (see `runtime/LICENSE.txt`). The Archivo font is under the Open Font License (`fonts/OFL.txt`).
+MIT. `runtime/` is from agentic-web (see `runtime/LICENSE.txt`). The Hanken Grotesk and Libre Caslon Text fonts are under the Open Font License (`fonts/OFL.txt`).
