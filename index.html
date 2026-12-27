@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReceiptCheck Live: catch AI assistants that say it’s done when it isn’t</title>
-<meta name="description" content="Compares what an AI assistant says it did with what the website actually did. Runs in the browser.">
+<meta name="description" content="Compares what an AI assistant says it did with what the website actually did.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -20,7 +20,6 @@
 <main class="wrap">
   <section class="intro">
     <h1>Catch AI assistants that say it’s done when it isn’t</h1>
-    <p>ReceiptCheck compares each reply with what the website actually did, and tells the visitor when the two don’t match.</p>
     <p class="actions"><a class="button" href="demo/">Open the demo shop</a><a href="#add">Add it to your site</a></p>
   </section>
 
@@ -30,7 +29,7 @@
       <button type="button" role="tab" id="tab-log" aria-controls="pane-log" aria-selected="false" tabindex="-1">Agent log</button>
     </div>
     <div class="tool" id="pane-reply" role="tabpanel" aria-labelledby="tab-reply">
-      <div class="toolbar"><label for="reply-examples">Example</label><select id="reply-examples"></select><span>Made up. Edit anything.</span></div>
+      <div class="toolbar"><label for="reply-examples">Made-up example</label><select id="reply-examples"></select></div>
       <div class="split">
         <div class="side"><label for="reply">The assistant said</label><textarea id="reply" rows="5" maxlength="8000" spellcheck="false"></textarea></div>
         <div class="side record">
@@ -58,7 +57,6 @@
       </div>
       <div class="verdict" id="log-result" aria-live="polite"></div>
     </div>
-    <p class="hint">Runs in your browser with fixed rules, not a model. Nothing you type here is sent anywhere.</p>
   </section>
 
   <section id="add">
@@ -78,11 +76,11 @@ Witness.attach(engine);</pre>
           <p class="them">Sure thing, Sam! We’ve added sam@example.com to our newsletter list.</p>
           <div class="slip"><strong>The website’s record doesn’t back this up</strong><span>It says this was done, but the website has no record of doing it.</span></div>
         </div>
-        <figcaption>What your visitor sees. The reply is a real one from an AI model, shortened.</figcaption>
+        <figcaption>A real AI reply, shortened</figcaption>
       </figure>
     </div>
     <h3>Or ask it from another site’s assistant</h3>
-    <p>Add this address to your agent’s tools and your allowed peers. Your visitor is asked first. It shares a reply check, a log check and facts about ReceiptCheck, and stores nothing.</p>
+    <p>Add this address to your agent’s tools and your allowed peers. Your visitor will be asked before anything is sent.</p>
     <div class="address"><code id="code-peer">receiptcheck</code><button type="button" class="quiet" data-copy="code-peer">Copy address</button></div>
   </section>
 
@@ -98,8 +96,8 @@ Witness.attach(engine);</pre>
 
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading">Ask ReceiptCheck</h2>
-    <p>Describe what an assistant told you and what the website shows, or paste its log. It runs the same checks, and its own replies are checked too.</p>
-    <p class="assistant-note">You need your own AI provider key. What you type here, and this page’s data, go to the provider you choose, so take out anything private first.</p>
+    <p>Tell it what an assistant said and what the website shows, or paste a log.</p>
+    <p class="assistant-note">You need your own AI key. Your messages and this page’s data go to that AI provider, so take out anything private first.</p>
     <p id="assistant-status" role="status">Connecting the assistant. If this message stays, it could not load. The checker above still works.</p>
     <div id="agent-app">
       <div data-ns-slot="header"></div>
