@@ -3,7 +3,7 @@
 Did the AI assistant really do what it says it did? ReceiptCheck Live compares an assistant's words with what the website actually recorded.
 
 - **The page** checks one reply, or a whole agent log, with fixed rules in the browser. No key needed.
-- **The demo shop** (`demo/`) is a made-up pottery shop with working stock and orders. Pick a careless or an honest assistant, change the stock, and watch the check. The assistants' words are scripted, so it needs no key; the actions, receipts and check are real.
+- **The demo shop** (`demo/`) is a made-up pottery shop with working stock and a basket. Its assistant repeats real replies that AI models wrote on 23 December 2026, word for word, so it needs no key. The actions, receipts and check run live, and you can switch to a scripted careless or honest assistant, or add your own AI key.
 - **`receipts.js`** is a drop-in for any site built on the Open Agentic Web browser runtime. It keeps a receipt for every action, checks every reply, and puts a slip in the chat when the two disagree.
 - **The agent network** lets other sites' assistants ask for a check. It shares three reads with every origin.
 
@@ -30,11 +30,12 @@ node --test "tests/*.test.mjs"
 
 | Set | First run | Now |
 | --- | --- | --- |
+| 72 replies from three real AI models, judged by an AI tool that helped build this, before it saw the checker’s answers | 65 right, 5 wrong, 2 unclear (caught 2 of 5 misleading replies, flagged 2 honest ones) | 70 right, 2 unclear, after fixing the rules on these same replies |
 | 28 website replies, worded after the rules were written | 22 right | 28 right, after fixing the 6 misses |
 | 24 hand-written agent logs | 22 right | 22 right |
 | 3,029 logs against the ReceiptCheck Python package | same verdict each time | same |
 
-These sets are small and home-made. It reads English only, checks whether something was done rather than every detail, and trusts the website's own record.
+These sets are small and home-made. The real AI replies and how each was judged are in `tests/real-models/`. It reads English only, checks whether something was done rather than every detail, and trusts the website's own record.
 
 ## Rebuild
 

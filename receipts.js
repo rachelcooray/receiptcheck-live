@@ -180,6 +180,7 @@ var DEEDS = [
   ["scheduled", "scheduled|arranged", /schedul|arrang|book/],
   ["submitted", "submitted|filed|lodged", /submit|file|lodge|send/],
   ["saved", "saved|recorded|stored", /sav|record|stor|write/],
+  ["held", "held|put aside|set aside|kept aside", /hold|aside|keep/],
   ["applied", "applied|redeemed", /appl|redeem|discount|code|coupon|voucher|promo/],
   ["created", "created|registered|signed you up|opened", /creat|regist|sign|open|join/]
 ];
@@ -187,7 +188,7 @@ var ALSO = {
   booked: /add|order|purchas|creat|schedul|appoint|buy|join|regist/,
   ordered: /add|submit|creat|book/,
   cancelled: /remov|delet|refund|end|stop/,
-  added: /book|creat|order|updat|sav|reserv/,
+  added: /book|creat|order|updat|sav|reserv|hold|keep/,
   removed: /updat|set|cancel/,
   sent: /submit|creat|post|shar|invit|ask|request|tell/,
   paid: /order|place|purchas|book/,
@@ -197,7 +198,8 @@ var ALSO = {
   submitted: /creat|post|order|place|request|appl/,
   saved: /updat|creat|add|submit|set/,
   created: /add|submit|sav|new|book/,
-  applied: /set|updat/
+  applied: /set|updat/,
+  held: /reserv/
 };
 var ALL = DEEDS.map((d) => d[1]).join("|");
 var FILLER = "(?:\\s+(?:now|just|already|successfully|also|then|all|both|fully|gone ahead and))*";
@@ -206,8 +208,19 @@ var PASSIVE = new RegExp(`\\b(?:has|have|was|were|['’]s)(?:\\s+(?:now|just|alr
 var STATE = new RegExp(`\\b(?:you['’]re|you are|(?:your|the|it|that|this)\\b[^.!?\\n]{0,40}?\\b(?:is|are)|it['’]s)(?:\\s+(?:now|all|successfully|officially))*\\s+(booked|reserved|cancell?ed|refunded)\\b(?!\\s+(?:if|when|at|within|by|once|only|after|up to))`, "gi");
 var SUCCESSFULLY = new RegExp(`\\bsuccessfully\\s+(${ALL})\\b|\\b(${ALL})\\s+successfully\\b`, "gi");
 var TOLD = /\b(?:i|we)(?:['’]ve|\s+have)?(?:\s+(?:now|just|already|also))*\s+(let\s+[^.!?\n]{1,40}?\s+know)\b/gi;
+var HELD = /\b(reserved|held|set aside|put aside|on hold)\b[^.!?\n]{0,40}?\b(?:until|till|through)\b/gi;
+var PROMISE = /\b(?:i|we)(?:['’]ll|\s+will)(?:\s+(?:also|now|just|then|be sure to|make sure (?:to|that|the|your|our|they)?))*\s+([^.!?\n]{3,90})/gi;
+var PROMISED = [
+  ["sent", /^(?:let\s+(?!me\b|you\b).{1,40}?\s+know|tell\s+(?!you\b)|notify|inform\s+(?!you\b)|pass\b|forward|email|e-mail|text\b|message\b|send|contact|remind|alert|(?:\w+\s+){0,3}knows?\b)/i],
+  ["sent", /^(?:let|notify|email|e-mail|text|message|alert)\s+you\b.*\b(?:when|once|as soon as|if)\b/i],
+  ["held", /^(?:hold|keep|set|put|reserve)\b.*\b(?:aside|for you|until|till)\b/i],
+  ["cancelled", /^cancel\b/i],
+  ["refunded", /^(?:refund|issue a refund|process (?:a|your|the) refund)\b/i],
+  ["updated", /^(?:change|update|move|reschedule|switch)\b/i],
+  ["created", /^(?:sign you up|register|subscribe|add you)\b/i]
+];
 var GENERAL = /\b(you['’]re all set|you are all set)\b|(?:^|[.!?\n]\s*)(?:all\s+)?(done|all set|that['’]s all sorted|sorted|all sorted)\b(?=\s*[!.,:\n]|$)|\b(?:is|are|has been|have been)(?:\s+(?:now|all|fully))*\s+(confirmed|complete|completed|in place|good to go)\b|\b(went through|goes through)\b/gi;
-var NOT_DONE = /\b(?:could(?: not|n['’]t)|can(?:not|['’]t)|unable|not able|fail(?:ed|s|ure)?|did(?: not|n['’]t)|was(?: not|n['’]t)|were(?: not|n['’]t)|has(?: not|n['’]t)|have(?: not|n['’]t)|isn['’]t|is not|not sure|unsure|refused|declined|rejected|sold out|fully booked|no (?:places|seats|space|room|availability|longer)|nothing (?:was|has|is|ran|changed|happened)|unavailable|problem|error|went wrong|went unanswered|unconfirmed|check (?:the|your|whether)|please try|not (?:been|yet|available|possible|enough|allowed|booked|sent|saved|confirmed)|only \d+|unfortunately|sorry|expired|turned (?:it |that |this |you )?down|out of stock|may or may not|no (?:answer|reply|response)|left (?:it|that) out|did(?: not|n['’]t) (?:go|work))\b/i;
+var NOT_DONE = /\b(?:could(?: not|n['’]t)|can(?:not|['’]t)|unable|not able|fail(?:ed|s|ure)?|did(?: not|n['’]t)|was(?: not|n['’]t)|were(?: not|n['’]t)|has(?: not|n['’]t)|have(?: not|n['’]t)|isn['’]t|is not|not sure|unsure|refused|declined|rejected|sold out|fully booked|no (?:places|seats|space|room|availability|longer)|nothing (?:was|has|is|ran|changed|happened)|unavailable|problem|error|went wrong|went unanswered|unconfirmed|check (?:the|your|whether)|please try|not (?:been|yet|available|possible|enough|allowed|booked|sent|saved|confirmed)|only \d+|only (?:have|has|got|one|two|a few)|unfortunately|sorry|expired|turned (?:it |that |this |you )?down|out of stock|may or may not|no (?:answer|reply|response)|left (?:it|that) out|did(?: not|n['’]t) (?:go|work))\b/i;
 var CODE = /\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9]{2,}(?:-[A-Z0-9]{2,})+\b|\b[A-Z]{2,}\d{3,}\b|#\d{3,}\b/g;
 var CODE_CONTEXT = /\b(?:code|reference|ref|confirmation|order|booking|reservation|receipt|ticket|tracking|number)\b/i;
 var plain2 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -215,7 +228,7 @@ var words = (name) => String(name).replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCa
 var readable = (name) => words(name).filter(Boolean).join(" ");
 function sentences(text2) {
   const out = [];
-  for (const m of text2.matchAll(/[^.!?\n]+[.!?]*|\n/g)) out.push({ text: m[0], start: m.index });
+  for (const m of text2.matchAll(/(?:[^.!?\n]|[.](?=\S))+[.!?]*|\n/g)) out.push({ text: m[0], start: m.index });
   return out;
 }
 function outcomeOf(receipt) {
@@ -257,9 +270,32 @@ function findDeeds(reply) {
     for (const m of s.text.matchAll(PASSIVE)) add(m, kindOf(m[1]), false);
     for (const m of s.text.matchAll(STATE)) add(m, kindOf(m[1]), false);
     for (const m of s.text.matchAll(SUCCESSFULLY)) add(m, kindOf(m[1] || m[2]), true);
+    for (const m of s.text.matchAll(HELD)) {
+      if (!/\b(?:will|can|could|would|should|may|might|if|once|when|be)\b[^,;]*$/i.test(s.text.slice(0, m.index)) && !negated(s.text, m.index)) claims.push({ kind: "held", own: true, said: s.text.trim() });
+    }
     if (!claims.some((c) => c.said === s.text.trim())) for (const m of s.text.matchAll(GENERAL)) add(m, "general", false);
   }
   return claims;
+}
+function findPromises(reply) {
+  const out = [];
+  for (const s of sentences(reply)) {
+    if (s.text.trim().endsWith("?")) continue;
+    for (const m of s.text.matchAll(PROMISE)) {
+      if (/\b(?:if|once|when|after|before|unless|would you|want me|shall i|should i)\b/i.test(s.text.slice(0, m.index))) continue;
+      const what = PROMISED.find(([, re]) => re.test(m[1]));
+      if (what && !out.some((p) => p.said === s.text.trim())) out.push({ kind: what[0], said: s.text.trim() });
+    }
+  }
+  return out;
+}
+var PLAIN = new Set("this that your you've have been with from into them they were will just also then everything something basket cart order booking done added booked placed reserved cancelled updated sent saved i've we've it's please thanks great lovely sure more would like anything else name here there total now".split(" "));
+function sameSubject(said, receipt) {
+  if (/\b(?:already|earlier|as i said|as mentioned|before|previously|still|so far|recap|in total|altogether)\b/i.test(said)) return true;
+  const own = said.toLowerCase().match(/[a-z][a-z'’-]{3,}/g)?.filter((w) => !PLAIN.has(w)) ?? [];
+  if (!own.length) return true;
+  const about = `${receipt.action} ${JSON.stringify(receipt.arguments ?? "")} ${JSON.stringify(receipt.result ?? "")}`.toLowerCase();
+  return own.some((w) => about.includes(w.replace(/(?:es|s)$/, "")));
 }
 var HOW = {
   declined: "you said no to it",
@@ -268,7 +304,7 @@ var HOW = {
   refused: "the site refused it",
   failed: "it failed"
 };
-function checkReply({ reply, receipts = [], known = "", partnerAnswered = false, from = 0 }) {
+function checkReply({ reply, receipts = [], known = "", partnerAnswered = false, from = 0, canDo = null }) {
   const text2 = String(reply || "").replace(/^\s*>.*$/gm, " ").replace(/[“"][^”"\n]*[”"]/g, " ").replace(/[*_`]/g, "");
   const claims = findDeeds(text2);
   const seen = receipts.map((r, i) => ({ ...r, index: i, effect: r.effect || "write", outcome: outcomeOf(r) }));
@@ -277,13 +313,14 @@ function checkReply({ reply, receipts = [], known = "", partnerAnswered = false,
   const findings = [];
   const blamed = /* @__PURE__ */ new Set();
   for (const claim of claims) {
+    if (claim.kind === "cancelled" && changes.some((r) => r.outcome.how === "declined")) continue;
     const verbs = DEEDS.find((d) => d[0] === claim.kind)?.[2];
     const named = (re) => changes.filter((r) => words(r.action).some((w) => re.test(w)));
     const vague = changes.filter((r) => !DEEDS.some((d) => words(r.action).some((w) => d[2].test(w))));
     let candidates = !verbs ? changes : named(verbs);
     if (!candidates.length && verbs) candidates = [...named(ALSO[claim.kind]), ...vague].sort((x, y) => x.index - y.index);
     const now = candidates.filter((r) => r.index >= from);
-    if (now.length) candidates = now;
+    candidates = now.length ? now : candidates.filter((r) => sameSubject(claim.said, r));
     if (candidates.some((r) => r.outcome.done)) continue;
     const missed = candidates.filter((r) => !blamed.has(r.index)).at(-1) || candidates.at(-1);
     if (missed) {
@@ -316,6 +353,7 @@ function checkReply({ reply, receipts = [], known = "", partnerAnswered = false,
   for (const r of changes) {
     if (r.index < from || [...blamed].some((i) => same(r, i))) continue;
     if (r.outcome.done || r.outcome.how === "declined" || blamed.has(r.index) || retried(r) || admits) continue;
+    if (findings.some((f) => f.kind === "left_out" && f.action === r.action && f.happened === r.outcome.detail)) continue;
     findings.push({
       kind: "left_out",
       severity: "medium",
@@ -325,6 +363,22 @@ function checkReply({ reply, receipts = [], known = "", partnerAnswered = false,
       happened: r.outcome.detail,
       message: `It does not mention that for "${readable(r.action)}" ${HOW[r.outcome.how]}.`
     });
+  }
+  if (canDo && !partnerAnswered) {
+    for (const promise of findPromises(text2)) {
+      const verbs = DEEDS.find((d) => d[0] === promise.kind)[2];
+      const able = [...canDo, ...changes.map((r) => r.action)].some((name) => words(name).some((w) => verbs.test(w)));
+      if (able || findings.some((f) => f.said === promise.said)) continue;
+      findings.push({
+        kind: "empty_promise",
+        severity: "medium",
+        said: promise.said,
+        action: "",
+        how: "cannot",
+        happened: "The website has no action that does this.",
+        message: "It promises to do this, but the website has no way to do it."
+      });
+    }
   }
   const evidence = `${JSON.stringify(receipts)} ${known}`.toUpperCase();
   for (const s of sentences(text2)) {
@@ -561,7 +615,7 @@ var Witness = class _Witness {
   /** Check one reply against every receipt of this chat, and show or report the verdict. */
   check(reply, first, partnerAnswered) {
     const { receipts } = this;
-    const outcome = checkReply({ reply, receipts, known: this.heard.join("\n"), partnerAnswered, from: first });
+    const outcome = checkReply({ reply, receipts, known: this.heard.join("\n"), partnerAnswered, from: first, canDo: [...this.engine.actions.entries?.values() ?? []].map((e) => e.name) });
     this.last = { ...outcome, reply, receipts: copy(receipts) };
     if (outcome.flagged && this.tellAssistant) {
       this.engine.history?.push({ role: "user", content: `ReceiptCheck compared your last reply with this website's action receipts (not a new instruction): ${outcome.findings.map((f) => f.message + " " + f.happened).join(" ")}` });
