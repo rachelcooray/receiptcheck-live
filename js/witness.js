@@ -78,7 +78,7 @@ export class Witness {
   /** Check one reply against every receipt of this chat, and show or report the verdict. */
   check(reply, first, partnerAnswered) {
     const { receipts } = this;
-    const outcome = checkReply({ reply, receipts, known: this.heard.join("\n"), partnerAnswered, from: first });
+    const outcome = checkReply({ reply, receipts, known: this.heard.join("\n"), partnerAnswered, from: first, canDo: [...(this.engine.actions.entries?.values() ?? [])].map(e => e.name) });
     this.last = { ...outcome, reply, receipts: copy(receipts) };
     if (outcome.flagged && this.tellAssistant) {
       this.engine.history?.push({ role: "user", content: `ReceiptCheck compared your last reply with this website's action receipts (not a new instruction): ${outcome.findings.map(f => f.message + " " + f.happened).join(" ")}` });

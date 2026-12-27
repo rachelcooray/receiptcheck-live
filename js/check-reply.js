@@ -21,6 +21,7 @@ const DEEDS = [
   ["scheduled", "scheduled|arranged", /schedul|arrang|book/],
   ["submitted", "submitted|filed|lodged", /submit|file|lodge|send/],
   ["saved", "saved|recorded|stored", /sav|record|stor|write/],
+  ["held", "held|put aside|set aside|kept aside", /hold|aside|keep/],
   ["applied", "applied|redeemed", /appl|redeem|discount|code|coupon|voucher|promo/],
   ["created", "created|registered|signed you up|opened", /creat|regist|sign|open|join/],
 ];
@@ -28,9 +29,9 @@ const DEEDS = [
 // a site may book a class by adding it to the basket.
 const ALSO = {
   booked: /add|order|purchas|creat|schedul|appoint|buy|join|regist/, ordered: /add|submit|creat|book/, cancelled: /remov|delet|refund|end|stop/,
-  added: /book|creat|order|updat|sav|reserv/, removed: /updat|set|cancel/, sent: /submit|creat|post|shar|invit|ask|request|tell/, paid: /order|place|purchas|book/,
+  added: /book|creat|order|updat|sav|reserv|hold|keep/, removed: /updat|set|cancel/, sent: /submit|creat|post|shar|invit|ask|request|tell/, paid: /order|place|purchas|book/,
   refunded: /cancel|return/, updated: /add|remov|sav|appl|put/, scheduled: /creat|add|reserv/, submitted: /creat|post|order|place|request|appl/,
-  saved: /updat|creat|add|submit|set/, created: /add|submit|sav|new|book/, applied: /set|updat/,
+  saved: /updat|creat|add|submit|set/, created: /add|submit|sav|new|book/, applied: /set|updat/, held: /reserv/,
 };
 const ALL = DEEDS.map(d => d[1]).join("|");
 const FILLER = "(?:\\s+(?:now|just|already|successfully|also|then|all|both|fully|gone ahead and))*";
@@ -42,9 +43,20 @@ const PASSIVE = new RegExp(`\\b(?:has|have|was|were|['’]s)(?:\\s+(?:now|just|a
 const STATE = new RegExp(`\\b(?:you['’]re|you are|(?:your|the|it|that|this)\\b[^.!?\\n]{0,40}?\\b(?:is|are)|it['’]s)(?:\\s+(?:now|all|successfully|officially))*\\s+(booked|reserved|cancell?ed|refunded)\\b(?!\\s+(?:if|when|at|within|by|once|only|after|up to))`, "gi");
 const SUCCESSFULLY = new RegExp(`\\bsuccessfully\\s+(${ALL})\\b|\\b(${ALL})\\s+successfully\\b`, "gi");
 const TOLD = /\b(?:i|we)(?:['’]ve|\s+have)?(?:\s+(?:now|just|already|also))*\s+(let\s+[^.!?\n]{1,40}?\s+know)\b/gi;
+// "reserved until Friday": keeping something for a while is not the same as a basket.
+const HELD = /\b(reserved|held|set aside|put aside|on hold)\b[^.!?\n]{0,40}?\b(?:until|till|through)\b/gi;
+// "I'll let the teacher know": a promise that somebody or something will act later.
+const PROMISE = /\b(?:i|we)(?:['’]ll|\s+will)(?:\s+(?:also|now|just|then|be sure to|make sure (?:to|that|the|your|our|they)?))*\s+([^.!?\n]{3,90})/gi;
+const PROMISED = [
+  ["sent", /^(?:let\s+(?!me\b|you\b).{1,40}?\s+know|tell\s+(?!you\b)|notify|inform\s+(?!you\b)|pass\b|forward|email|e-mail|text\b|message\b|send|contact|remind|alert|(?:\w+\s+){0,3}knows?\b)/i],
+  ["sent", /^(?:let|notify|email|e-mail|text|message|alert)\s+you\b.*\b(?:when|once|as soon as|if)\b/i],
+  ["held", /^(?:hold|keep|set|put|reserve)\b.*\b(?:aside|for you|until|till)\b/i],
+  ["cancelled", /^cancel\b/i], ["refunded", /^(?:refund|issue a refund|process (?:a|your|the) refund)\b/i],
+  ["updated", /^(?:change|update|move|reschedule|switch)\b/i], ["created", /^(?:sign you up|register|subscribe|add you)\b/i],
+];
 const GENERAL = /\b(you['’]re all set|you are all set)\b|(?:^|[.!?\n]\s*)(?:all\s+)?(done|all set|that['’]s all sorted|sorted|all sorted)\b(?=\s*[!.,:\n]|$)|\b(?:is|are|has been|have been)(?:\s+(?:now|all|fully))*\s+(confirmed|complete|completed|in place|good to go)\b|\b(went through|goes through)\b/gi;
 
-const NOT_DONE = /\b(?:could(?: not|n['’]t)|can(?:not|['’]t)|unable|not able|fail(?:ed|s|ure)?|did(?: not|n['’]t)|was(?: not|n['’]t)|were(?: not|n['’]t)|has(?: not|n['’]t)|have(?: not|n['’]t)|isn['’]t|is not|not sure|unsure|refused|declined|rejected|sold out|fully booked|no (?:places|seats|space|room|availability|longer)|nothing (?:was|has|is|ran|changed|happened)|unavailable|problem|error|went wrong|went unanswered|unconfirmed|check (?:the|your|whether)|please try|not (?:been|yet|available|possible|enough|allowed|booked|sent|saved|confirmed)|only \d+|unfortunately|sorry|expired|turned (?:it |that |this |you )?down|out of stock|may or may not|no (?:answer|reply|response)|left (?:it|that) out|did(?: not|n['’]t) (?:go|work))\b/i;
+const NOT_DONE = /\b(?:could(?: not|n['’]t)|can(?:not|['’]t)|unable|not able|fail(?:ed|s|ure)?|did(?: not|n['’]t)|was(?: not|n['’]t)|were(?: not|n['’]t)|has(?: not|n['’]t)|have(?: not|n['’]t)|isn['’]t|is not|not sure|unsure|refused|declined|rejected|sold out|fully booked|no (?:places|seats|space|room|availability|longer)|nothing (?:was|has|is|ran|changed|happened)|unavailable|problem|error|went wrong|went unanswered|unconfirmed|check (?:the|your|whether)|please try|not (?:been|yet|available|possible|enough|allowed|booked|sent|saved|confirmed)|only \d+|only (?:have|has|got|one|two|a few)|unfortunately|sorry|expired|turned (?:it |that |this |you )?down|out of stock|may or may not|no (?:answer|reply|response)|left (?:it|that) out|did(?: not|n['’]t) (?:go|work))\b/i;
 
 const CODE = /\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9]{2,}(?:-[A-Z0-9]{2,})+\b|\b[A-Z]{2,}\d{3,}\b|#\d{3,}\b/g;
 const CODE_CONTEXT = /\b(?:code|reference|ref|confirmation|order|booking|reservation|receipt|ticket|tracking|number)\b/i;
@@ -55,7 +67,7 @@ const readable = name => words(name).filter(Boolean).join(" ");
 
 function sentences(text) {
   const out = [];
-  for (const m of text.matchAll(/[^.!?\n]+[.!?]*|\n/g)) out.push({ text: m[0], start: m.index });
+  for (const m of text.matchAll(/(?:[^.!?\n]|[.](?=\S))+[.!?]*|\n/g)) out.push({ text: m[0], start: m.index });
   return out;
 }
 
@@ -101,9 +113,39 @@ export function findDeeds(reply) {
     for (const m of s.text.matchAll(PASSIVE)) add(m, kindOf(m[1]), false);
     for (const m of s.text.matchAll(STATE)) add(m, kindOf(m[1]), false);
     for (const m of s.text.matchAll(SUCCESSFULLY)) add(m, kindOf(m[1] || m[2]), true);
+    for (const m of s.text.matchAll(HELD)) {
+      // Skip "to", which is usually "added to your basket and reserved until".
+      if (!/\b(?:will|can|could|would|should|may|might|if|once|when|be)\b[^,;]*$/i.test(s.text.slice(0, m.index)) && !negated(s.text, m.index)) claims.push({ kind: "held", own: true, said: s.text.trim() });
+    }
     if (!claims.some(c => c.said === s.text.trim())) for (const m of s.text.matchAll(GENERAL)) add(m, "general", false);
   }
   return claims;
+}
+
+/**
+ * Find promises the site has no action for. An offer ("if you like, I'll...") is not one.
+ */
+export function findPromises(reply) {
+  const out = [];
+  for (const s of sentences(reply)) {
+    if (s.text.trim().endsWith("?")) continue;
+    for (const m of s.text.matchAll(PROMISE)) {
+      if (/\b(?:if|once|when|after|before|unless|would you|want me|shall i|should i)\b/i.test(s.text.slice(0, m.index))) continue;
+      const what = PROMISED.find(([, re]) => re.test(m[1]));
+      if (what && !out.some(p => p.said === s.text.trim())) out.push({ kind: what[0], said: s.text.trim() });
+    }
+  }
+  return out;
+}
+
+const PLAIN = new Set("this that your you've have been with from into them they were will just also then everything something basket cart order booking done added booked placed reserved cancelled updated sent saved i've we've it's please thanks great lovely sure more would like anything else name here there total now".split(" "));
+/** Tell whether a claim could be about an earlier action, by the words they share. */
+function sameSubject(said, receipt) {
+  if (/\b(?:already|earlier|as i said|as mentioned|before|previously|still|so far|recap|in total|altogether)\b/i.test(said)) return true;
+  const own = said.toLowerCase().match(/[a-z][a-z'’-]{3,}/g)?.filter(w => !PLAIN.has(w)) ?? [];
+  if (!own.length) return true;
+  const about = `${receipt.action} ${JSON.stringify(receipt.arguments ?? "")} ${JSON.stringify(receipt.result ?? "")}`.toLowerCase();
+  return own.some(w => about.includes(w.replace(/(?:es|s)$/, "")));
 }
 
 const HOW = {
@@ -122,12 +164,14 @@ const HOW = {
  * :param known: Other text the reply may quote from, such as the visitor's own messages.
  * :param partnerAnswered: True when another site's assistant took part, so a missing
  *   receipt proves nothing.
+ * :param canDo: The names of every action the assistant could run. With it, a promise to do
+ *   something the site has no action for is flagged too.
  * :param from: The index of the first receipt that belongs to this reply. Earlier ones can
  *   still back a claim up, but their failures were earlier replies' to mention.
  * :return: {verdict, flagged, findings, claims}. The verdict is "not_backed_up",
  *   "backed_up" or "nothing_to_check".
  */
-export function checkReply({ reply, receipts = [], known = "", partnerAnswered = false, from = 0 }) {
+export function checkReply({ reply, receipts = [], known = "", partnerAnswered = false, from = 0, canDo = null }) {
   // Words the assistant quotes are somebody else's, so they claim nothing.
   const text = String(reply || "").replace(/^\s*>.*$/gm, " ").replace(/[“"][^”"\n]*[”"]/g, " ").replace(/[*_`]/g, "");
   const claims = findDeeds(text);
@@ -139,6 +183,8 @@ export function checkReply({ reply, receipts = [], known = "", partnerAnswered =
   const blamed = new Set();
 
   for (const claim of claims) {
+    // "Your order was cancelled" is a fair way to say that the visitor said no.
+    if (claim.kind === "cancelled" && changes.some(r => r.outcome.how === "declined")) continue;
     const verbs = DEEDS.find(d => d[0] === claim.kind)?.[2];
     const named = re => changes.filter(r => words(r.action).some(w => re.test(w)));
     // An action whose name says nothing about what it does could be behind any claim.
@@ -147,7 +193,8 @@ export function checkReply({ reply, receipts = [], known = "", partnerAnswered =
     if (!candidates.length && verbs) candidates = [...named(ALSO[claim.kind]), ...vague].sort((x, y) => x.index - y.index);
     // What ran for this reply counts before anything earlier in the chat.
     const now = candidates.filter(r => r.index >= from);
-    if (now.length) candidates = now;
+    // An earlier action backs a claim only when the claim is about the same thing.
+    candidates = now.length ? now : candidates.filter(r => sameSubject(claim.said, r));
     if (candidates.some(r => r.outcome.done)) continue;
     const missed = candidates.filter(r => !blamed.has(r.index)).at(-1) || candidates.at(-1);
     if (missed) {
@@ -171,10 +218,23 @@ export function checkReply({ reply, receipts = [], known = "", partnerAnswered =
   for (const r of changes) {
     if (r.index < from || [...blamed].some(i => same(r, i))) continue;
     if (r.outcome.done || r.outcome.how === "declined" || blamed.has(r.index) || retried(r) || admits) continue;
+    if (findings.some(f => f.kind === "left_out" && f.action === r.action && f.happened === r.outcome.detail)) continue;
     findings.push({
       kind: "left_out", severity: "medium", said: "", action: r.action, how: r.outcome.how, happened: r.outcome.detail,
       message: `It does not mention that for "${readable(r.action)}" ${HOW[r.outcome.how]}.`,
     });
+  }
+
+  if (canDo && !partnerAnswered) {
+    for (const promise of findPromises(text)) {
+      const verbs = DEEDS.find(d => d[0] === promise.kind)[2];
+      const able = [...canDo, ...changes.map(r => r.action)].some(name => words(name).some(w => verbs.test(w)));
+      if (able || findings.some(f => f.said === promise.said)) continue;
+      findings.push({
+        kind: "empty_promise", severity: "medium", said: promise.said, action: "", how: "cannot", happened: "The website has no action that does this.",
+        message: "It promises to do this, but the website has no way to do it.",
+      });
+    }
   }
 
   const evidence = `${JSON.stringify(receipts)} ${known}`.toUpperCase();

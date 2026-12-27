@@ -12,10 +12,12 @@ export const FACTS = {
     "It says something was done, but the site refused it, it failed, or the visitor said no.",
     "It says something was done, but no action ran at all.",
     "It says something was done, but the site never confirmed it either way.",
+    "It promises something the site has no way to do.",
     "Something failed and the reply does not mention it.",
     "It gives a booking or order code that the website never returned.",
   ],
   measured: [
+    { set: "72 replies from three real AI models, judged by an AI tool that helped build this, before it saw the checker’s answers", first: "65 right, 5 wrong, 2 too unclear to count. It caught 2 of the 5 misleading replies and flagged 2 honest ones", now: "70 right, 2 too unclear to count, after fixing the rules on these same replies, so this figure flatters it" },
     { set: "28 website replies, worded after the rules were written", first: "22 right", now: "28 right, after fixing the rules for the 6 misses, so this figure flatters it" },
     { set: "24 hand-written agent logs", first: "22 right", now: "22 right" },
     { set: "3,029 logs compared with the ReceiptCheck Python package", first: "Same verdict every time", now: "Same verdict every time" },
