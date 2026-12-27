@@ -2,10 +2,10 @@
   "metadata": {
     "description": "Helps with the demo shop's stock, basket, class places and orders.",
     "sample_queries": [
-      "Book two places on Saturday's class",
       "Add two blue mugs to my basket",
-      "Use my code WELCOME20",
-      "Place my order"
+      "Book me two places on Saturday's class please",
+      "Can you put one blue mug aside for me until Friday?",
+      "Sign me up for your newsletter, it's sam@example.com"
     ]
   },
   "llm_config": {

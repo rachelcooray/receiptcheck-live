@@ -2,6 +2,7 @@
 import { Shop } from "./shop.js";
 import { Witness } from "../receipts.js";
 import { REQUESTS, ScriptedAssistant } from "./scripted-assistant.js";
+import { RECORDED, RecordedReplies } from "./recorded-replies.js";
 
 const $ = s => document.querySelector(s);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -30,11 +31,6 @@ export class Demo {
       for (const r of document.querySelectorAll("[name=style]")) r.addEventListener("change", Demo.useStyle);
       $("#watch").addEventListener("change", () => { if ($("#watch").checked) Demo.attach(); else { Demo.witness.detach(); Demo.wrapExecute(); } });
       Demo.useStyle();
-      for (const text of REQUESTS) {
-        const b = el("button", text); b.type = "button";
-        b.addEventListener("click", () => Demo.ask(text));
-        $("#requests").append(b);
-      }
       const first = $("#ns-msgs .ns-msg.bot");
       if (first) first.textContent = "Hello! How can I help? Pick one of the requests above.";
       $("#assistant-status").textContent = "";
@@ -72,7 +68,15 @@ export class Demo {
 
   static useStyle() {
     const style = $("[name=style]:checked").value;
-    Demo.engine.top.llm = style === "real" && Demo.real ? Demo.real : new ScriptedAssistant(style);
+    const scripted = style === "careless" || style === "honest";
+    $(".origin").hidden = style === "real";
+    $(".origin").textContent = scripted ? "This assistant follows a script" : "Real AI replies, recorded 23 December 2026";
+    $("#requests").replaceChildren(...(scripted ? REQUESTS : RECORDED.map(r => r.ask)).map(text => {
+      const b = el("button", text); b.type = "button";
+      b.addEventListener("click", () => Demo.ask(text));
+      return b;
+    }));
+    Demo.engine.top.llm = style === "real" && Demo.real ? Demo.real : scripted ? new ScriptedAssistant(style) : new RecordedReplies();
   }
 
   static ask(text) {

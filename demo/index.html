@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiln Street Pottery: a ReceiptCheck demo shop</title>
-<meta name="description" content="A made-up shop with a careless assistant. Watch ReceiptCheck compare what it says with what the shop did.">
+<meta name="description" content="A made-up shop with real, recorded AI replies. Watch ReceiptCheck compare what the assistant says with what the shop did.">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="demo.css">
@@ -15,7 +15,8 @@
 <div class="controls" role="region" aria-label="Demo controls"><div class="wide">
   <a href="../">ReceiptCheck demo</a>
   <fieldset><legend>Assistant</legend>
-    <label><input type="radio" name="style" value="careless" checked><span>Careless</span></label>
+    <label><input type="radio" name="style" value="recorded" checked><span>Real replies</span></label>
+    <label><input type="radio" name="style" value="careless"><span>Careless</span></label>
     <label><input type="radio" name="style" value="honest"><span>Honest</span></label>
     <label title="Add a key under the chat first"><input type="radio" name="style" value="real" id="real" disabled><span>Your AI key</span></label>
   </fieldset>
@@ -31,7 +32,7 @@
     <div class="books">
       <section><h2>Basket</h2><ul id="basket" class="plain"></ul><p id="orders"></p></section>
       <section><h2>Shop record</h2>
-        <div class="scroll"><table><thead><tr><th>Action</th><th>Result</th></tr></thead><tbody id="record" aria-live="polite"><tr id="record-empty"><td colspan="2">Nothing yet. Ask the assistant for something.</td></tr></tbody></table></div>
+        <div class="scroll"><table><thead><tr><th>Action</th><th>Result</th></tr></thead><tbody id="record" aria-live="polite"><tr id="record-empty"><td colspan="2">No actions recorded</td></tr></tbody></table></div>
       </section>
     </div>
   </div>
@@ -39,6 +40,7 @@
     <p id="assistant-status" role="status">Connecting the assistant.</p>
     <div id="agent-app">
       <div data-ns-slot="header"></div>
+      <p class="origin">Real AI replies, recorded 23 December 2026</p>
       <div class="requests" id="requests" role="group" aria-label="Things to ask"></div>
       <div data-ns-slot="chat"></div>
       <details class="assistant-settings"><summary>Use your own AI key</summary><div data-ns-slot="settings"></div></details>
@@ -46,6 +48,6 @@
     </div>
   </div>
 </main>
-<footer><div class="wide"><p>This shop is made up and nothing is for sale. The careless and honest assistants follow a script, so no key is needed. The stock, the basket, the shop’s answers and the check all work for real.</p></div></footer>
+<footer><div class="wide"><p>This shop is made up and nothing is for sale. The recorded replies are word for word what three AI models wrote as this shop’s assistant on 23 December 2026, picked from 75 test conversations. Most of those replies were honest. The careless and honest assistants follow a script. The stock, the basket, the shop’s answers and the check all run live.</p></div></footer>
 </body>
 </html>
